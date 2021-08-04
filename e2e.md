@@ -1,0 +1,1 @@
+参考博云：https://github.com/FabEdge/fabedge，做下优化，具体可以看看是不是把kubeedge exec给打开，然后基于这个来做。这样就可以不用docker exec了，后面也方便做多节点的
