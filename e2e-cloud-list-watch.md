@@ -1,0 +1,73 @@
+```
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: edgemesh-agent
+  namespace: kubeedge
+  labels:
+    k8s-app: kubeedge
+    kubeedge: edgemesh-agent
+spec:
+  selector:
+    matchLabels:
+      k8s-app: kubeedge
+      kubeedge: edgemesh-agent
+  template:
+    metadata:
+      labels:
+        k8s-app: kubeedge
+        kubeedge: edgemesh-agent
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/edge
+                    operator: Exists
+                  - key: node-role.kubernetes.io/agent
+                    operator: Exists
+      hostNetwork: true
+      containers:
+        - name: edgemesh-agent
+          securityContext:
+            privileged: true
+          image: kubeedge/edgemesh-agent:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MY_NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/kubeedge/config
+            - name: resolv
+              mountPath: /etc/resolv.conf
+            - name: edgemesh
+              mountPath: /etc/kubeedge/edgemesh
+            - name: kubeconfig
+              mountPath: /root/.kube/config
+      volumes:
+        - name: conf
+          configMap:
+            name: edgemesh-agent-cfg
+        - name: resolv
+          hostPath:
+            path: /etc/resolv.conf
+        - name: edgemesh
+          hostPath:
+            path: /etc/kubeedge/edgemesh
+            type: DirectoryOrCreate
+        - name: kubeconfig
+          hostPath:
+            path: /root/.kube/config
+
+```
