@@ -1,3 +1,4 @@
+不能用root 用户跑，再dev-01-master-subnet1上跑
 ```
 apiVersion: apps/v1
 kind: DaemonSet
