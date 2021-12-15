@@ -1,3 +1,4 @@
+```shell
 #!/bin/bash
 
 # Copyright 2021 The KubeEdge Authors.
@@ -605,3 +606,4 @@ main() {
 }
 
 main
+```
